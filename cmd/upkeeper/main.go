@@ -99,7 +99,7 @@ func run() error {
 		T:       t,
 		Agent:   &agent.Agent{Model: llm.New(cfg.Model.URL, cfg.Model.Name), ModelName: cfg.Model.Name, Log: log, Tracer: tracer, Budget: 90_000, Temperatures: cfg.Model.Temperatures, Plan: *cfg.Model.Plan, Votes: cfg.Model.Votes},
 		Tracer:  tracer,
-		Toolbox: runner.NewToolbox(t, c, cfg.Kheck, version),
+		Toolbox: runner.NewToolbox(t, c, cfg.Kheck, cfg.Tremolo.LogFilter, version),
 		Checks:  checks.Check,
 		Log:     log,
 		Metrics: runner.NewMetrics(reg),
