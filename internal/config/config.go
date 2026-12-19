@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"strings"
 	"time"
 
@@ -28,6 +29,8 @@ type Config struct {
 	Kheck Kheck `json:"kheck,omitzero"`
 	// Prompt replaces the built-in system prompt for investigations.
 	Prompt string `json:"prompt,omitempty"`
+	// Ignore are alert rules upkeeper leaves to people, e.g. "honeypot-*".
+	Ignore []string `json:"ignore,omitempty"`
 	// Every is how often to look for work.
 	Every Duration `json:"every,omitempty"`
 }
@@ -171,6 +174,11 @@ func Parse(b []byte) (Config, error) {
 	}
 	if c.GPU.Deployment != "" && !strings.Contains(c.GPU.Deployment, "/") {
 		errs = append(errs, errors.New("gpu.deployment must be namespace/name"))
+	}
+	for _, p := range c.Ignore {
+		if _, err := path.Match(p, ""); err != nil {
+			errs = append(errs, fmt.Errorf("ignore %q: %w", p, err))
+		}
 	}
 	if c.Patrol.At != "" {
 		if _, err := time.Parse("15:04", c.Patrol.At); err != nil {

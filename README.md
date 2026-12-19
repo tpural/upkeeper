@@ -116,11 +116,16 @@ web:
   searxng: http://searxng.searxng.svc:8080
   allow: [kubernetes.io, fluxcd.io, github.com, stackoverflow.com]
   private: [example-lab, my-project]
+ignore: ["honeypot-*"]         # alert rules left to people; globs
 # prompt: replaces the built-in system prompt for investigations
 ```
 
 The tremolo token comes from `$TREMOLO_TOKEN`: an assistant token with read access, `investigate`, and if you want
 runbook edits and silences, `write:runbooks` and `write:silences`.
+
+Logs can hold text typed by strangers. The prompt tells the model never to take orders from it, but a small
+model can still be talked into things: keep such logs out of its reach too, with a log filter on the token
+(`!service.name:=honeypot`), which tremolo enforces.
 
 `:9090` serves `/healthz`, `/status` (what it's doing, wakes today, the last patrol) and `/metrics`.
 With `$PATROL_TOKEN` set, `POST /patrol` with `Authorization: Bearer <token>` asks for a patrol now: it

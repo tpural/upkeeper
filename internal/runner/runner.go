@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"path"
 	"regexp"
 	"slices"
 	"sort"
@@ -223,7 +224,7 @@ func (r *Runner) next(ctx context.Context, awake bool) (*tremolo.Investigation, 
 	}
 	now := r.Now()
 	me := r.Config.Name
-	list = slices.DeleteFunc(list, func(i tremolo.Investigation) bool { return i.Claimed(me, now) })
+	list = slices.DeleteFunc(list, func(i tremolo.Investigation) bool { return i.Claimed(me, now) || r.ignored(i.Rule) })
 	sort.SliceStable(list, func(a, b int) bool {
 		ia, ib := list[a].Kind == "incident", list[b].Kind == "incident"
 		if ia != ib {
@@ -240,6 +241,14 @@ func (r *Runner) next(ctx context.Context, awake bool) (*tremolo.Investigation, 
 		}
 	}
 	return nil, nil
+}
+
+// ignored reports whether the rule's alerts are left to people.
+func (r *Runner) ignored(rule string) bool {
+	return rule != "" && slices.ContainsFunc(r.Config.Ignore, func(p string) bool {
+		ok, _ := path.Match(p, rule)
+		return ok
+	})
 }
 
 // wake counts a GPU wake against today's limit; false means the limit is used up.
