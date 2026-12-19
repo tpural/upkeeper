@@ -92,6 +92,7 @@ that waited past its settle time says how late it was. `-sequential` breaks each
 name: upkeeper                 # the tremolo token's name
 tremolo:
   url: http://tremolo.tremolo.svc
+  logFilter: "!service.name:=honeypot" # added to every log search; hides logs from the model
 model:
   url: http://llama-swap.llama-swap.svc:8080/v1
   name: qwen3-coder-next
@@ -124,8 +125,8 @@ The tremolo token comes from `$TREMOLO_TOKEN`: an assistant token with read acce
 runbook edits and silences, `write:runbooks` and `write:silences`.
 
 Logs can hold text typed by strangers. The prompt tells the model never to take orders from it, but a small
-model can still be talked into things: keep such logs out of its reach too, with a log filter on the token
-(`!service.name:=honeypot`), which tremolo enforces.
+model can still be talked into things: keep such logs out of its reach too, with `tremolo.logFilter`, or the same
+filter on its token.
 
 `:9090` serves `/healthz`, `/status` (what it's doing, wakes today, the last patrol) and `/metrics`.
 With `$PATROL_TOKEN` set, `POST /patrol` with `Authorization: Bearer <token>` asks for a patrol now: it

@@ -16,7 +16,8 @@ import (
 // NewToolbox gives investigations tremolo's tools, the cluster's, kheck's
 // changes, and the tools to record and end; patrols get only the tools for
 // looking. Without kheck, nothing can be changed.
-func NewToolbox(t *tremolo.Client, c *cluster.Cluster, kheck config.Kheck, version string) Toolbox {
+// The log tools find only what the LogsQL filter show matches, if it's set.
+func NewToolbox(t *tremolo.Client, c *cluster.Cluster, kheck config.Kheck, show, version string) Toolbox {
 	return func(ctx context.Context, inv *tremolo.Investigation, log *actionLog) ([]agent.Tool, func(), error) {
 		s, err := t.Connect(ctx, version)
 		if err != nil {
@@ -28,14 +29,15 @@ func NewToolbox(t *tremolo.Client, c *cluster.Cluster, kheck config.Kheck, versi
 			return nil, nil, err
 		}
 		done := func() { _ = s.Close() }
+		looking := hideLogs(mcpTools(s, all, readTools), show)
 		if inv == nil {
-			return append(append(mcpTools(s, all, readTools), clusterReads(c)...), usageTool(c, t, time.Now)), done, nil
+			return append(append(looking, clusterReads(c)...), usageTool(c, t, time.Now)), done, nil
 		}
 		work := workTools
 		if inv.Rehearsal {
 			work = nil // a made-up problem mustn't leave runbooks or silences behind
 		}
-		tools := mcpTools(s, all, readTools, work)
+		tools := append(looking, mcpTools(s, all, work)...)
 		tools = append(tools, clusterReads(c)...)
 		tools = append(tools, usageTool(c, t, time.Now))
 		if kheck.URL != "" {

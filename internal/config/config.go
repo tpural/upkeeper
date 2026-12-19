@@ -46,6 +46,9 @@ type Kheck struct {
 type Tremolo struct {
 	URL   string `json:"url"`
 	Token string `json:"-"`
+	// LogFilter is a LogsQL filter added to every log search, to keep some
+	// logs from the model, e.g. "!service.name:=honeypot".
+	LogFilter string `json:"logFilter,omitempty"`
 }
 
 // Model is an OpenAI-compatible chat endpoint.
