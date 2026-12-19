@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -37,7 +38,7 @@ func NewToolbox(t *tremolo.Client, c *cluster.Cluster, kheck config.Kheck, show,
 		if inv.Rehearsal {
 			work = nil // a made-up problem mustn't leave runbooks or silences behind
 		}
-		tools := append(looking, mcpTools(s, all, work)...)
+		tools := slices.Concat(looking, mcpTools(s, all, work))
 		tools = append(tools, clusterReads(c)...)
 		tools = append(tools, usageTool(c, t, time.Now))
 		if kheck.URL != "" {
